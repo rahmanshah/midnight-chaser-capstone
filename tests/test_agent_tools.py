@@ -217,7 +217,7 @@ def test_specs_match_the_methods():
 def test_system_prompt_has_the_date_and_the_honesty_rules():
     p = system_prompt(datetime(2026, 12, 25, 9, 0, tzinfo=timezone.utc))
     assert "Friday 25 December 2026" in p
-    assert "never invent a tradition" in p and "from your own" in p and "knowledge" in p and "not a calibrated forecast" in p and "only when the person asks" in p
+    assert "never invent a tradition" in p and "from your own" in p and "knowledge" in p and "(source:" in p and "not a calibrated forecast" in p and "only when the person asks" in p
 
 
 # ---- vector search, with a stub connection (pgvector is not in the test database) ---------------------------

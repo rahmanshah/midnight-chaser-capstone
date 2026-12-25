@@ -28,11 +28,11 @@ number of cities per band. It is an illustration with your own number, not real 
 
 | Capstone requirement | How Midnight Chaser meets it | Status |
 |---|---|---|
-| Spark pipeline | Bronze, silver and gold Delta tables in Unity Catalog, with data-quality rules and a quarantine table | **Running on Databricks**: collector on a 3-hourly job; silver and gold built; Delta time travel demonstrated. A Lakeflow declarative pipeline version is *planned*. |
+| Spark pipeline | Bronze, silver and gold Delta tables in Unity Catalog, with data-quality rules and a quarantine table | **Running on Databricks**: collector on a 3-hourly job; silver and gold built; Delta time travel demonstrated; gold copied to Lakebase (notebook 04, 64 rows per table, checked against Delta). A Lakeflow declarative pipeline version is *planned*. |
 | Third-party API | Open-Meteo hourly forecast (64 cities, 48 hours each); Wikipedia text for traditions | **Running on Databricks** |
 | Unstructured data | Wikipedia passages about New Year traditions, chunked, embedded (all-MiniLM-L6-v2, 384 dimensions) and searched in Lakebase pgvector | **Running on Databricks**: 35 cities with city-level text, 22 with country-level only, 7 with none |
 | Databricks App with a frontend | Map, sortable city table, city detail with traditions and history, decision log, chat | Written and tested locally; **not yet deployed** |
-| Agent with tools that search and write | In-process agent: 6 read tools and 1 write tool (`record_decision`) | Written and tested locally (against a real Postgres, with a stubbed model); **not yet run against the Databricks model endpoint** |
+| Agent with tools that search and write | In-process agent: 6 read tools and 1 write tool (`record_decision`) | **Smoke-tested on Databricks** (notebook 05): the hosted model calls the tools, answers from Lakebase data and refuses an unknown city. The write tool is tested locally against a real Postgres; its run through the hosted model is *not yet done*. |
 | Documentation and description | This README | In progress |
 | Screenshot on Free Edition | `screenshots/` | *Planned* |
 
@@ -68,6 +68,7 @@ Design choices:
 - **Delta is the source of truth, Lakebase is the serving layer.** The app never starts a SQL warehouse; it reads small copies from Postgres in milliseconds. Notebook 04 replaces each copied table in one transaction and refuses to wipe it if the source is empty.
 - **One app, not two.** The page and the agent run in one process and share the same tools, so what the chat says is what the page shows.
 - **The agent cannot invent facts it is not given.** Score, band and snapshot id are copied from the database when a decision is saved. Tradition search returns only passages above a relevance floor (0.40 cosine similarity) and says whether each is about the city or only its country; if nothing is relevant it says so.
+- **The model client fails fast.** Free Edition model endpoints are rate limited. The OpenAI client library would otherwise sleep for the 60 seconds the endpoint asks for, so the chat looked frozen; retries are off and the page shows a "model is busy" message instead.
 - **Every write is auditable.** `agent_actions` logs each `record_decision` call, including refused ones. A new decision marks the old one for that city as superseded.
 
 ## How the risk score works
@@ -108,7 +109,7 @@ screenshots/ proof of the project running on Databricks Free Edition
 5. Create a Lakebase project (Autoscaling) and a password role, then in the Web Terminal run `python3 db/secret.py` to store the connection string as the secret `midnight-chaser/lakebase-url`.
 6. Run `notebooks/03_city_traditions_embeddings.py` (type your contact email into its widget). It applies `db/schema.sql`, fetches Wikipedia text and writes embeddings.
 7. Run `notebooks/04_sync_gold_to_lakebase.py`. Add it as the last job task, so the app always sees the newest snapshot.
-8. Run `notebooks/05_agent_smoke_test.py`. It checks Lakebase, the embedding search and the model endpoint one link at a time.
+8. Run `notebooks/05_agent_smoke_test.py`. It checks Lakebase, the embedding search and the model endpoint one link at a time. In its Environment panel add `sentence-transformers`, `pg8000` and `databricks-openai` and click Apply first (installing torch with `%pip` crashed the kernel before).
 9. *Not yet done:* create the app from the Git folder root (source path = repo root), add two resources (the secret as `lakebase-url`, the model endpoint `databricks-gpt-oss-120b` with CAN QUERY as `llm-endpoint`), deploy, and open it. Free Edition apps stop after 24 hours, so restart it before showing it.
 
 ## Tests
@@ -119,7 +120,7 @@ pytest -q                                                   # Postgres tests are
 TEST_PG_URL=postgresql://postgres:pw@localhost:5432/postgres pytest -q   # localhost only: the tests drop the public schema
 ```
 
-The tests cover the collector's parsing, the silver and gold logic on a local Spark session with hand-worked expected values, the notebooks' helper cells, the
+The suite has over 100 tests. They cover the collector's parsing, the silver and gold logic on a local Spark session with hand-worked expected values, the notebooks' helper cells, the
 tool layer and the web routes against a real Postgres, and the agent loop with a scripted fake model. pgvector is not available in the test database, so the
 vector search SQL is checked for syntax and parameters only; its real behaviour is checked by `05_agent_smoke_test.py` on Databricks.
 
@@ -127,6 +128,8 @@ vector search SQL is checked for syntax and parameters only; its real behaviour 
 
 - The risk score is a heuristic. It says nothing about whether a forecast is right, only how bad the forecast conditions look.
 - Forecast "revisions" are as good as the snapshots collected: the 3-hourly job started on Dec 25, so early comparisons are short.
+- A language model can add facts from its own memory. In an early test the agent listed Edinburgh traditions that were not in the retrieved text and credited them to the Wikipedia article. The prompt and the tool output now say to use only the retrieved passages, and the chat shows the source links under every answer so a reader can check; this reduces the risk, it does not remove it.
+- The free model endpoints are rate limited: after a burst of questions the endpoint can answer "retry after 60 seconds". The app reports that instead of waiting. Model speed varied from 0.2 s to 60 s per call during testing.
 - 7 of 64 cities have no relevant Wikipedia text and 22 only country-level text; the agent says so instead of filling the gap.
 - Free Edition limits: serverless only, one Lakebase project, a limited number of apps, apps auto-stop after 24 hours, and outbound internet only to allowed hosts.
 - Business impact figures are illustrative (non-commercial account).
