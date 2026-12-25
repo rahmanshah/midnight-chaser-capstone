@@ -27,7 +27,7 @@ import os
 import ssl
 import subprocess
 import sys
-from urllib.parse import urlparse
+from urllib.parse import unquote, urlparse
 
 SCOPE = "midnight-chaser"
 KEY = "lakebase-url"
@@ -60,8 +60,8 @@ def parse_lakebase_url(conn_str):
     if p.scheme not in ("postgresql", "postgres") or not p.hostname:
         raise ValueError("not a postgresql:// connection string")
     return {
-        "user": p.username,
-        "password": p.password,
+        "user": unquote(p.username) if p.username else p.username,  # URL-encoded in the string, plain for Postgres
+        "password": unquote(p.password) if p.password else p.password,
         "host": p.hostname,
         "port": p.port or 5432,
         "database": p.path.lstrip("/"),
