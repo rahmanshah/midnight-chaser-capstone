@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Midnight Chaser</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Midnight Chaser</h1>
+    <p class="tag">Where will New Year's Eve midnight be dry enough for fireworks? 64 cities, forecast revisions tracked in Delta, decisions logged in Lakebase.</p>
+  </div>
+  <div class="clocks">
+    <div class="clock"><span class="lbl">First midnight: Kiritimati (UTC+14)</span><span id="cd-first" class="val">…</span></div>
+    <div class="clock"><span class="lbl">Last midnight: Pago Pago (UTC−11)</span><span id="cd-last" class="val">…</span></div>
+  </div>
+</header>
+
+<section class="kpis" aria-label="Summary">
+  <div class="kpi go"><span class="n" id="k-go">–</span><span class="l">GO</span></div>
+  <div class="kpi backup"><span class="n" id="k-backup">–</span><span class="l">BACKUP</span></div>
+  <div class="kpi nogo"><span class="n" id="k-nogo">–</span><span class="l">NO GO</span></div>
+  <div class="kpi wide"><span class="l">Latest forecast snapshot</span><span class="v" id="k-snap">loading…</span></div>
+</section>
+
+<main class="grid">
+  <section class="card mapcard" aria-label="Map of cities">
+    <div id="map" role="img" aria-label="World map with one marker per city, coloured by risk band"></div>
+    <div class="legend"><span class="dot go"></span>GO (score under 25) <span class="dot backup"></span>BACKUP <span class="dot nogo"></span>NO GO (45 or more)</div>
+  </section>
+
+  <section class="card chat" aria-label="Ask the agent">
+    <h2>Ask the agent</h2>
+    <div id="log" class="log" aria-live="polite"></div>
+    <div class="chips" id="suggestions"></div>
+    <form id="chat-form" autocomplete="off">
+      <input id="chat-input" type="text" maxlength="500" placeholder="e.g. Which cities are safest for an outdoor midnight?" aria-label="Your question">
+      <button type="submit" id="chat-send">Ask</button>
+    </form>
+  </section>
+</main>
+
+<section class="card tabs">
+  <div class="tabbar" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="cities">Cities</button>
+    <button role="tab" aria-selected="false" data-tab="decisions">Decision log</button>
+    <button role="tab" aria-selected="false" data-tab="impact">Budget at risk</button>
+  </div>
+
+  <div id="tab-cities" class="tabpane">
+    <div class="tools">
+      <input id="filter-text" type="search" placeholder="Search city or country" aria-label="Search city or country">
+      <select id="filter-band" aria-label="Filter by band"><option value="">All bands</option><option>GO</option><option>BACKUP</option><option>NO_GO</option></select>
+    </div>
+    <div class="scroll"><table id="city-table">
+      <thead><tr>
+        <th data-sort="city">City</th><th data-sort="risk_score" class="num">Score</th><th data-sort="risk_band">Band</th>
+        <th data-sort="main_driver">Main driver</th><th data-sort="score_change" class="num">Change since first snapshot</th>
+      </tr></thead><tbody></tbody></table></div>
+  </div>
+
+  <div id="tab-decisions" class="tabpane" hidden><div class="scroll" id="decision-list"></div></div>
+
+  <div id="tab-impact" class="tabpane" hidden>
+    <p class="muted">Illustrative only: you enter a budget, the page counts the cities that sit in each band right now. No real customer data is used.</p>
+    <label class="inline">Outdoor event budget per city (EUR) <input id="budget" type="number" min="0" step="1000" value="50000"></label>
+    <div id="impact-out" class="impact"></div>
+  </div>
+</section>
+
+<footer>
+  The risk score is an illustrative heuristic (rain, wind, cloud, visibility, cold), not a calibrated forecast. Weather: Open-Meteo (CC BY 4.0).
+  Tradition text: Wikipedia (CC BY-SA 4.0), with a link to each source. Built on Databricks Free Edition for a capstone; not for commercial use.
+</footer>
+
+<dialog id="drawer"><div id="drawer-body"></div><form method="dialog"><button class="close">Close</button></form></dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

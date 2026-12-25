@@ -1,0 +1,15 @@
+# Databricks App config for Midnight Chaser (deploy with the Git folder root as the source code path).
+#
+# Resources are added once on the app's own page: App resources -> + Add resource. Each app needs its own.
+#   1. Secret:           scope midnight-chaser, key lakebase-url, permission READ,      resource key lakebase-url
+#   2. Serving endpoint: databricks-gpt-oss-120b, permission CAN QUERY,                  resource key llm-endpoint
+# app.yaml only references these keys; it never holds a password.
+# Databricks Apps pass the port in DATABRICKS_APP_PORT; webapp/server.py reads it.
+
+command: ["python", "-m", "webapp.server"]
+
+env:
+  - name: LAKEBASE_URL
+    valueFrom: lakebase-url
+  - name: LLM_ENDPOINT
+    valueFrom: llm-endpoint

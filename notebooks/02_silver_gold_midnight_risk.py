@@ -316,11 +316,3 @@ SELECT {first} AS version, COUNT(*) AS rows, COUNT(DISTINCT snapshot_id) AS snap
 UNION ALL
 SELECT {last} AS version, COUNT(*) AS rows, COUNT(DISTINCT snapshot_id) AS snapshots FROM {BRONZE_TABLE} VERSION AS OF {last}
 """))
-
-# COMMAND ----------
-
-# MAGIC %sql
-# MAGIC SELECT city, country, risk_score, risk_band, main_driver,
-# MAGIC        midnight_precipitation_mm, midnight_wind_gusts_kmh, midnight_cloud_cover_pct
-# MAGIC FROM workspace.mc_gold.gold_midnight_latest
-# MAGIC ORDER BY risk_score DESC LIMIT 10

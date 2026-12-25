@@ -25,6 +25,9 @@ def test_parse_lakebase_url_splits_into_pg8000_kwargs():
     }
     # default port when none is given
     assert ce.parse_lakebase_url("postgres://u:p@h/db")["port"] == 5432
+    # special characters arrive URL-encoded in the string but must be plain for Postgres
+    kw = ce.parse_lakebase_url("postgresql://us%40er:p%40ss%2Fw%3Ard@h/db")
+    assert kw["user"] == "us@er" and kw["password"] == "p@ss/w:rd"
 
 
 def test_parse_lakebase_url_rejects_other_strings():

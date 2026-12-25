@@ -207,3 +207,15 @@ def test_forecast_change_between_snapshots(spark, ns):
     assert m.first_band != m.latest_band and m.band_changed is True
     assert change["Calm"].band_changed is False and change["Calm"].score_swing == 0.0
     assert change["Calm"].rank_best_first in (1, 2) and change["Mover"].rank_best_first in (1, 2)
+
+
+def test_sync_notebook_columns_exist_in_gold_output(spark, ns):
+    """Notebook 04 copies named columns from the gold tables: they must all exist there."""
+    src = (NOTEBOOK.parent / "04_sync_gold_to_lakebase.py").read_text()
+    sync = {}
+    exec(next(c for c in src.split("# COMMAND ----------") if "LATEST_COLUMNS = " in c), sync)
+    silver, _ = ns["validate_bronze"](make_bronze(spark, calm("s1", T1) + calm("s2", T2)))
+    risk = ns["build_gold_risk"](silver)
+    change = ns["build_gold_change"](risk)
+    assert set(sync["LATEST_COLUMNS"]) <= set(risk.columns), set(sync["LATEST_COLUMNS"]) - set(risk.columns)
+    assert set(sync["CHANGE_COLUMNS"]) <= set(change.columns), set(sync["CHANGE_COLUMNS"]) - set(change.columns)
