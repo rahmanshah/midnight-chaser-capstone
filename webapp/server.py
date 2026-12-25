@@ -14,6 +14,7 @@ from flask import Flask, jsonify, render_template, request
 
 from agent.agent import run_agent
 from agent.db import make_connect
+from agent.llm import is_rate_limited, make_client, model_name
 from agent.tools import DECISIONS, Tools
 
 CHAT_LIMIT_PER_MINUTE = 20  # protects the Free Edition model quota from a runaway page
@@ -34,7 +35,6 @@ def _safely(fn, *args):
 
 
 def _default_llm():
-    from agent.llm import make_client, model_name
     return make_client(), model_name()
 
 
@@ -105,8 +105,16 @@ def create_app(tools=None, llm_factory=None, now=lambda: datetime.now(timezone.u
             out = run_agent(client, tools, name, body.get("messages"), now=now())
         except Exception as exc:
             print(f"[chat] {type(exc).__name__}: {exc}", flush=True)
+            if is_rate_limited(exc):
+                return jsonify(error="The free model endpoint is busy right now (rate limit). Wait a minute and ask again."), 429
             return jsonify(error=f"The assistant could not answer right now ({type(exc).__name__}). The rest of the page still works."), 502
-        return jsonify(reply=out["reply"],
+        sources, seen = [], set()
+        for c in out["tool_calls"]:
+            for p in (c["result"].get("passages") or []) if isinstance(c["result"], dict) else []:
+                if p.get("source_url") not in seen:
+                    seen.add(p.get("source_url"))
+                    sources.append({"title": p.get("source_title"), "url": p.get("source_url"), "about": p.get("about")})
+        return jsonify(reply=out["reply"], sources=sources,
                        tools_used=[{"name": c["name"], "arguments": c["arguments"], "ok": "error" not in c["result"]} for c in out["tool_calls"]])
 
     return app

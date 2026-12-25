@@ -217,7 +217,7 @@ def test_specs_match_the_methods():
 def test_system_prompt_has_the_date_and_the_honesty_rules():
     p = system_prompt(datetime(2026, 12, 25, 9, 0, tzinfo=timezone.utc))
     assert "Friday 25 December 2026" in p
-    assert "never invent a tradition" in p and "not a calibrated forecast" in p and "only when the person asks" in p
+    assert "never invent a tradition" in p and "from your own" in p and "knowledge" in p and "not a calibrated forecast" in p and "only when the person asks" in p
 
 
 # ---- vector search, with a stub connection (pgvector is not in the test database) ---------------------------
@@ -263,6 +263,7 @@ def test_search_keeps_relevant_hits_labels_scope_and_attribution():
     log = []
     r = stub_tools(ROWS, log).search_traditions("a big public countdown party", top_k=3)
     assert r["found"] and [p["city"] for p in r["passages"]] == ["Edinburgh", "Rome"]  # the 0.20 hit is dropped
+    assert "Add nothing from memory" in r["instruction"]
     assert r["passages"][0]["about"] == "the city itself"
     assert r["passages"][1]["about"].startswith("the country only")
     assert all(p["license"] == "Wikipedia, CC BY-SA 4.0" and p["source_url"].startswith("https://") for p in r["passages"])

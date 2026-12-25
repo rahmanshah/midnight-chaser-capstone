@@ -5,8 +5,7 @@
 # dependencies = [
 #   "sentence-transformers",
 #   "pg8000",
-#   "databricks-sdk",
-#   "openai",
+#   "databricks-openai",
 # ]
 # ///
 # MAGIC %md
@@ -19,7 +18,7 @@
 # MAGIC 4. the language model endpoint answers, and calls tools when it should
 # MAGIC
 # MAGIC **Before running:** notebooks 03 and 04 have run, and the Environment side panel lists `sentence-transformers`, `pg8000`,
-# MAGIC `databricks-sdk` and `openai` (click **Apply**). Do not `%pip install` here: installing torch mid-session crashed the kernel before.
+# MAGIC and `databricks-openai` (click **Apply**). Do not `%pip install` here: installing torch mid-session crashed the kernel before.
 # MAGIC
 # MAGIC The decision-writing test is **off** by default because it adds a real row to the decision log. Set `WRITE_TEST = True` in the config cell to try it.
 
@@ -97,9 +96,9 @@ show("search_traditions in Madrid (no relevant text expected)", {k: nothing.get(
 
 # COMMAND ----------
 
-from databricks.sdk import WorkspaceClient
+from agent.llm import make_client   # the same client the app uses
 
-client = WorkspaceClient().serving_endpoints.get_open_ai_client()
+client = make_client()
 
 
 def ask(question):
@@ -128,3 +127,43 @@ if WRITE_TEST:
     print("\nSaved. Latest decision for Tokyo:", tools.get_decision_history("Tokyo", limit=1)["decisions"])
 else:
     print("Skipped: set WRITE_TEST = True in the config cell to test the write tool.")
+
+# COMMAND ----------
+
+r = tools.search_traditions("New Year traditions", city="Edinburgh", top_k=3)
+for p in r["passages"]:
+    print(p["similarity"], p["source_title"], "\n", p["text"], "\n")
+
+# COMMAND ----------
+
+
+#import time
+#for model in ["databricks-gpt-oss-120b", "databricks-gpt-oss-20b", #"databricks-meta-llama-3-3-70b-instruct"]:
+ #   t = time.time()
+ #   try:
+  #      out = run_agent(client, tools, model, [{"role": "user", "content": "Which 3 cities have the best #midnight weather right now?"}])
+   #     print(f"{model}: {time.time()-t:.1f}s, tools {[c['name'] for c in out['tool_calls']]}")
+    #    print("  ", out["reply"][:200].replace("\n", " "))
+    #except Exception as e:
+     #   print(f"{model}: failed ({type(e).__name__}) {str(e)[:150]}")
+
+# COMMAND ----------
+
+import time
+for i in range(5):
+    t = time.time()
+    try:
+        r = client.chat.completions.create(model=LLM_ENDPOINT, messages=[{"role": "user", "content": "Reply with the single word OK"}], max_tokens=50)
+        print(i, f"{time.time()-t:.1f}s", repr(r.choices[0].message.content)[:60])
+    except Exception as e:
+        print(i, f"{time.time()-t:.1f}s FAILED", type(e).__name__, str(e)[:200])
+    time.sleep(2)
+
+# COMMAND ----------
+
+out = run_agent(client, tools, LLM_ENDPOINT, [{"role": "user", "content": "What are the New Year traditions in Edinburgh?"}])
+for c in out["tool_calls"]:
+    print("TOOL:", c["name"], c["arguments"])
+    for p in c["result"].get("passages", []):
+        print("  -", p["similarity"], p["source_title"], "|", p["text"], "\n")
+print("ANSWER:\n", out["reply"])

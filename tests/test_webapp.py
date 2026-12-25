@@ -152,3 +152,36 @@ def test_empty_chat_does_not_call_the_model(seeded):
     llm = FakeLLM()
     r = make_client(seeded, llm).post("/api/chat", json={"messages": []})
     assert r.status_code == 200 and llm.sent == [] and "Ask me" in r.get_json()["reply"]
+
+
+class SearchStub(Tools):
+    """Tools whose tradition search returns fixed passages (pgvector is not in the test database)."""
+    def search_traditions(self, query, city=None, top_k=3):
+        return {"found": True, "count": 3, "passages": [
+            {"city": "Edinburgh", "about": "the city itself", "source_title": "Edinburgh's Hogmanay", "source_url": "https://en.wikipedia.org/wiki/Edinburgh%27s_Hogmanay", "text": "a"},
+            {"city": "Edinburgh", "about": "the city itself", "source_title": "Edinburgh's Hogmanay", "source_url": "https://en.wikipedia.org/wiki/Edinburgh%27s_Hogmanay", "text": "b"},
+            {"city": "Rome", "about": "the country only, not this city specifically", "source_title": "Traditions of Italy", "source_url": "https://en.wikipedia.org/wiki/Traditions_of_Italy", "text": "c"}]}
+
+
+def test_chat_returns_each_source_once_so_the_page_can_show_where_text_came_from(seeded):
+    llm = FakeLLM(call("search_traditions", {"query": "fireworks", "city": "Edinburgh"}), say("Cannon fire at midnight."))
+    app = create_app(tools=SearchStub(seeded), llm_factory=lambda: (llm, "m"))
+    d = app.test_client().post("/api/chat", json={"messages": [{"role": "user", "content": "Edinburgh?"}]}).get_json()
+    assert [s["title"] for s in d["sources"]] == ["Edinburgh's Hogmanay", "Traditions of Italy"]   # deduplicated by URL
+    assert d["sources"][1]["about"].startswith("the country only")
+
+
+def test_chat_without_search_has_no_sources(seeded):
+    d = make_client(seeded, FakeLLM(say("Hello."))).post("/api/chat", json={"messages": [{"role": "user", "content": "hi"}]}).get_json()
+    assert d["sources"] == []
+
+
+def test_a_rate_limited_model_gives_a_clear_429_message(seeded):
+    class Busy(Exception):
+        status_code = 429
+
+    class LimitedLLM:
+        chat = NS(completions=NS(create=lambda **kw: (_ for _ in ()).throw(Busy("retry after 60 s"))))
+
+    r = make_client(seeded, LimitedLLM()).post("/api/chat", json={"messages": [{"role": "user", "content": "hi"}]})
+    assert r.status_code == 429 and "busy" in r.get_json()["error"] and "retry after" not in r.get_data(as_text=True)

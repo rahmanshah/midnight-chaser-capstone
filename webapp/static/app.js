@@ -147,13 +147,22 @@ async function loadDecisions() {
 
 /* ---------- chat ---------- */
 const history = [];
-function addMsg(role, text, used) {
+function addMsg(role, text, used, sources) {
   const div = document.createElement("div"); div.className = `msg ${role}`; div.textContent = text;
   if (used && used.length) {
     const u = document.createElement("div"); u.className = "used";
     used.forEach((t) => { const s = document.createElement("span"); s.textContent = t.name + (t.ok ? "" : " (error)");
       if (t.name === "record_decision") s.className = "write"; if (!t.ok) s.className = "bad"; u.appendChild(s); });
     div.appendChild(u);
+  }
+  if (sources && sources.length) {   // the passages the answer was built from, so a reader can check it
+    const s = document.createElement("div"); s.className = "sources"; s.append("Sources: ");
+    sources.filter((x) => /^https:\/\//.test(x.url || "")).forEach((x, i) => {
+      if (i) s.append(" · ");
+      const a = document.createElement("a"); a.href = x.url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = x.title || x.url; s.appendChild(a);
+      s.append(x.about && x.about.startsWith("the country") ? " (country only)" : "");
+    });
+    div.appendChild(s);
   }
   $("#log").appendChild(div); $("#log").scrollTop = $("#log").scrollHeight; return div;
 }
@@ -163,7 +172,7 @@ async function ask(text) {
   const pending = addMsg("bot", "Thinking…"), btn = $("#chat-send"); btn.disabled = true;
   try {
     const out = await api("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: history }) });
-    pending.remove(); addMsg("bot", out.reply, out.tools_used); history.push({ role: "assistant", content: out.reply });
+    pending.remove(); addMsg("bot", out.reply, out.tools_used, out.sources); history.push({ role: "assistant", content: out.reply });
     if (out.tools_used.some((t) => t.name === "record_decision")) loadDecisions();
   } catch (err) { pending.remove(); addMsg("bot", err.message); history.pop(); }
   finally { btn.disabled = false; }

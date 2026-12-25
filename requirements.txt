@@ -2,4 +2,4 @@ flask
 pg8000
 sentence-transformers
 databricks-sdk
-openai
+databricks-openai

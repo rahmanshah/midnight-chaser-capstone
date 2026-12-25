@@ -169,7 +169,9 @@ class Tools:
         if not hits:
             return {"found": False, "message": "No passage was relevant enough. Say that no tradition text was found. "
                                                "Do not make up traditions.", "city": city}
-        return {"found": True, "count": len(hits), "passages": hits}
+        return {"found": True, "count": len(hits),
+                "instruction": "Use only the facts in these passages. Add nothing from memory and cite the source title.",
+                "passages": hits}
 
     def get_decision_history(self, city, limit=5):
         """Past recorded decisions for one city, newest first."""

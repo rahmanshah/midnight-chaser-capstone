@@ -26,6 +26,7 @@ h2 { margin:0 0 10px; font-size:1.05rem; }
 .msg.user { background:var(--panel2); align-self:flex-end; } .msg.bot { background:#101733; border:1px solid var(--line); align-self:flex-start; }
 .used { margin-top:6px; display:flex; flex-wrap:wrap; gap:4px; } .used span { font-size:.72rem; background:#0b1020; border:1px solid var(--line); border-radius:99px; padding:1px 8px; color:var(--muted); }
 .used span.write { color:var(--gold); border-color:var(--gold); } .used span.bad { color:var(--nogo); border-color:var(--nogo); }
+.sources { margin-top:6px; font-size:.78rem; color:var(--muted); }
 .chips { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0; }
 .chips button { background:transparent; color:var(--muted); border:1px solid var(--line); border-radius:99px; padding:3px 10px; cursor:pointer; font-size:.8rem; }
 .chips button:hover { color:var(--text); border-color:var(--gold); }
