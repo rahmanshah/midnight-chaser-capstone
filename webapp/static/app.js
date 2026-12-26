@@ -159,6 +159,7 @@ const history = [];
 // The model sometimes writes **bold** or *italic*. Build real elements for those two; everything else stays plain text
 // (text nodes only, so a reply can never inject HTML).
 function addFormatted(div, text) {
+  text = text.replace(/^(\s*)[*-] /gm, "$1• ");  // list markers
   text.split(/(\*\*[^*\n]+\*\*|\*[^*\s][^*\n]*\*)/).forEach((part, i) => {
     if (i % 2 === 0) return div.appendChild(document.createTextNode(part));
     const bold = part.startsWith("**"), el = document.createElement(bold ? "strong" : "em");

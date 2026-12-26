@@ -1,8 +1,8 @@
 {
- "generated_utc": "2026-12-26T10:11:16+00:00",
+ "generated_utc": "2026-12-26T16:18:40+00:00",
  "files": {
   ".gitignore": "44b646d9c0af6b84518c0e46fe735fcdbf6f0b064a637029b696e9439b9f3bdf",
-  "README.md": "7e1c078ca1dde9a1614fa398af43da99c232563d3852a2f8b9b39ae70aec9503",
+  "README.md": "b8c72dab5f244716f318e68ee387f45a4b49abeeddf648db7eadbc4282dd7123",
   "agent/__init__.py": "3033761558888ad1666f5df04313e3cbf8fc1dee6593e148a782950f6925191d",
   "agent/agent.py": "f1dfb2b338038e3b3d632d3a7519504f4c884137a48d99b9e62862369fe05a50",
   "agent/db.py": "de8ab4f4046645383731c9224daa91939356494bced1e0b25096e0b7f35a7a48",
@@ -40,7 +40,7 @@
   "tests/test_webapp.py": "44d1b79cbd20040e7ec9f640945b0b322c57f41c20f7907d0123d0f5e76e8411",
   "webapp/__init__.py": "4bf76854198f751376638c92af855879edeb7f3608e9daa3a06b4df1e98cb65e",
   "webapp/server.py": "0828e959091482561629fe97f51720b3551a068adda830fea981271180e5fd5a",
-  "webapp/static/app.js": "a6f5f117919e1308eaa31a7be6834e87739c2271f1dd7a512423141f84ccca53",
+  "webapp/static/app.js": "4fb2be4f016b6fe6c1828a9df9164d094a992d987193431ad7c55f1e1512fe47",
   "webapp/static/land.geo.json": "35965adff0767a0b94bfeafdd78f105c61c4eafacd76cbfe4a93fa37e2800b4b",
   "webapp/static/style.css": "109e0db7b6bff545defc45dfcd8d586d27c5af31e308fa6689578f205bd968f5",
   "webapp/templates/index.html": "d433b6547cef04d7b493a14328d10e50d225c45cad70f256809f816f7410ec72"
