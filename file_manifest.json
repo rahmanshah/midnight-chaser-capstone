@@ -1,8 +1,8 @@
 {
- "generated_utc": "2026-12-26T08:20:32+00:00",
+ "generated_utc": "2026-12-26T09:51:05+00:00",
  "files": {
   ".gitignore": "44b646d9c0af6b84518c0e46fe735fcdbf6f0b064a637029b696e9439b9f3bdf",
-  "README.md": "66d1683fae052d674ca13b49961aa76ddbde9582dba89ecc81f72a0fac152f23",
+  "README.md": "017f2ba5a8a9ea81bf60cb2e63c8a1a5c97a06669d261735adf94d4566ba2da7",
   "agent/__init__.py": "3033761558888ad1666f5df04313e3cbf8fc1dee6593e148a782950f6925191d",
   "agent/agent.py": "a03289b6ecd8a6e8ae49bc2ef17e00b50dfdfaa6bf84b3bd28a953ed72437bc0",
   "agent/db.py": "de8ab4f4046645383731c9224daa91939356494bced1e0b25096e0b7f35a7a48",
@@ -36,10 +36,11 @@
   "tests/test_notebooks_parse.py": "2e2a426fbb1791d5af119e319e1c84c658ba5d523b5e7dae50d4f860f989d4ab",
   "tests/test_silver_gold.py": "559bebb656746b1d12be0ba9e751601c89d15eed448af1dc924389cfcc78d6ec",
   "tests/test_sync_notebook.py": "0e15f10b8eb6865df1867ad579b829941f6a5e04022f6ca06bc0cf72fb35f284",
-  "tests/test_webapp.py": "5c3fad6f5cfb1f98af150ab5e111cf2cd402513574e092d447db7973be2c52b2",
+  "tests/test_webapp.py": "44d1b79cbd20040e7ec9f640945b0b322c57f41c20f7907d0123d0f5e76e8411",
   "webapp/__init__.py": "4bf76854198f751376638c92af855879edeb7f3608e9daa3a06b4df1e98cb65e",
   "webapp/server.py": "0828e959091482561629fe97f51720b3551a068adda830fea981271180e5fd5a",
-  "webapp/static/app.js": "3dcca39b4737a83ae18ee80847060a0bc9fa7fe90f655b074d1f18aa279ed5ff",
+  "webapp/static/app.js": "a6f5f117919e1308eaa31a7be6834e87739c2271f1dd7a512423141f84ccca53",
+  "webapp/static/land.geo.json": "35965adff0767a0b94bfeafdd78f105c61c4eafacd76cbfe4a93fa37e2800b4b",
   "webapp/static/style.css": "109e0db7b6bff545defc45dfcd8d586d27c5af31e308fa6689578f205bd968f5",
   "webapp/templates/index.html": "d433b6547cef04d7b493a14328d10e50d225c45cad70f256809f816f7410ec72"
  },

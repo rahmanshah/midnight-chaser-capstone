@@ -62,6 +62,8 @@ def test_page_and_health(seeded):
     html = c.get("/").get_data(as_text=True)
     assert "Midnight Chaser" in html and "/static/app.js" in html and "not a calibrated forecast" in html
     assert c.get("/static/app.js").status_code == 200 and c.get("/static/style.css").status_code == 200
+    land = c.get("/static/land.geo.json")  # the map background is self-hosted: no tile provider or API key
+    assert land.status_code == 200 and b'"coordinates"' in land.data
 
 
 def test_cities_endpoint_has_everything_the_map_and_table_need(seeded):

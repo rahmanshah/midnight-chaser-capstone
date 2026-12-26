@@ -14,7 +14,7 @@ per-city **midnight risk score** with a decision band for event organisers and v
 
 An agent and a web app sit on top. You can ask which cities are safest, see how a forecast moved, read what the city traditionally does at midnight, and save a go / backup / no-go decision with a written reason.
 
-> **Status (updated Dec 25).** Each row below says what has actually run on Databricks and what is only written and tested locally.
+> **Status (updated Dec 26).** Each row below says what has actually run on Databricks and what is only written and tested locally.
 > This README is updated as things get deployed.
 
 ## Why it matters
@@ -28,10 +28,10 @@ number of cities per band. It is an illustration with your own number, not real 
 
 | Capstone requirement | How Midnight Chaser meets it | Status |
 |---|---|---|
-| Spark pipeline | Bronze, silver and gold Delta tables in Unity Catalog, with data-quality rules and a quarantine table | **Running on Databricks**: collector on a 3-hourly job; silver and gold built; Delta time travel demonstrated; gold copied to Lakebase (notebook 04, 64 rows per table, checked against Delta). A Lakeflow declarative pipeline version is *planned*. |
+| Spark pipeline | Bronze, silver and gold Delta tables in Unity Catalog, with data-quality rules and a quarantine table | **Running on Databricks**: a 3-hourly job runs collect, silver/gold and the Lakebase copy; Delta time travel demonstrated; gold copied to Lakebase (notebook 04, 64 rows per table, checked against Delta). A Lakeflow declarative pipeline version is *planned*. |
 | Third-party API | Open-Meteo hourly forecast (64 cities, 48 hours each); Wikipedia text for traditions | **Running on Databricks** |
 | Unstructured data | Wikipedia passages about New Year traditions, chunked, embedded (all-MiniLM-L6-v2, 384 dimensions) and searched in Lakebase pgvector | **Running on Databricks**: 35 cities with city-level text, 22 with country-level only, 7 with none |
-| Databricks App with a frontend | Map, sortable city table, city detail with traditions and history, decision log, chat | Written and tested locally; **not yet deployed** |
+| Databricks App with a frontend | Map, sortable city table, city detail with traditions and history, decision log, chat | **Running on Databricks Apps** (Free Edition): map, city table, decision log view and budget tab load from Lakebase. Chat and saving a decision from the app are *not yet verified*. |
 | Agent with tools that search and write | In-process agent: 6 read tools and 1 write tool (`record_decision`) | **Smoke-tested on Databricks** (notebook 05): the hosted model calls the tools, answers from Lakebase data and refuses an unknown city. The write tool is tested locally against a real Postgres; its run through the hosted model is *not yet done*. |
 | Documentation and description | This README | In progress |
 | Screenshot on Free Edition | `screenshots/` | *Planned* |
@@ -111,7 +111,7 @@ screenshots/ proof of the project running on Databricks Free Edition
 6. Run `notebooks/03_city_traditions_embeddings.py` (type your contact email into its widget). It applies `db/schema.sql`, fetches Wikipedia text and writes embeddings.
 7. Run `notebooks/04_sync_gold_to_lakebase.py`. Add it as the last job task, so the app always sees the newest snapshot.
 8. Run `notebooks/05_agent_smoke_test.py`. It checks Lakebase, the embedding search and the model endpoint one link at a time. In its Environment panel add `onnxruntime`, `tokenizers`, `huggingface-hub`, `pg8000` and `openai` and click Apply first.
-9. *Not yet done:* create the app from the Git folder root (source path = repo root), add two resources (the secret as `lakebase-url`, the model endpoint `databricks-gpt-oss-120b` with CAN QUERY as `llm-endpoint`), deploy, and open it. Free Edition apps stop after 24 hours, so restart it before showing it.
+9. Create the app from the Git repository (branch `main`, source path empty), add two resources (the secret as `lakebase-url`, the serving endpoint `databricks-gpt-oss-120b` with CAN QUERY as `llm-endpoint`), deploy, and open it. Free Edition apps stop after 24 hours, so restart it before showing it.
 
 ## Tests
 
@@ -143,5 +143,5 @@ Lakebase password logins were switched on for this project so the app can connec
 
 - Weather: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0, non-commercial use).
 - Tradition text: [Wikipedia](https://www.wikipedia.org/) (CC BY-SA 4.0). Every passage keeps its source title and URL, and the app links to each source.
-- Map: OpenStreetMap contributors and CARTO.
+- Map outlines: [Natural Earth](https://www.naturalearthdata.com/) (public domain) via the `world-atlas` package, served by the app. Map library: Leaflet.
 - Databricks Free Edition accounts are for non-commercial use, so any business impact figures in this project are illustrative.

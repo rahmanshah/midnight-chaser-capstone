@@ -34,10 +34,10 @@ let map, markers = {};
 function drawMap() {
   if (typeof L === "undefined") return drawFallbackMap();
   if (!map) {
-    map = L.map("map", { worldCopyJump: true, minZoom: 1 }).setView([20, 10], 2);
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-      attribution: "&copy; OpenStreetMap contributors &copy; CARTO", maxZoom: 8,
-    }).addTo(map);
+    map = L.map("map", { minZoom: 0, maxZoom: 6, zoomSnap: 0.25 });
+    map.fitBounds([[-50, -175], [65, 180]]);
+    map.attributionControl.addAttribution("Land: Natural Earth");
+    drawLand();
   }
   Object.values(markers).forEach((m) => m.remove());
   markers = {};
@@ -48,6 +48,15 @@ function drawMap() {
     m.on("click", () => openCity(c.city));
     markers[c.city] = m;
   });
+}
+// Land outlines are served by the app itself: no map tile provider, so no API key or usage limit. Drawn in their own
+// pane so that they stay under the city dots however late the file arrives.
+function drawLand() {
+  map.createPane("land").style.zIndex = 250;
+  fetch("/static/land.geo.json")
+    .then((r) => r.json())
+    .then((land) => L.geoJSON(land, { pane: "land", interactive: false, style: { color: "#3a4a7d", weight: 1, fillColor: "#1d2a52", fillOpacity: 1 } }).addTo(map))
+    .catch(() => {});  // the dots still work without the outlines
 }
 function drawFallbackMap() {
   const W = 720, H = 360, el = $("#map");
@@ -147,8 +156,19 @@ async function loadDecisions() {
 
 /* ---------- chat ---------- */
 const history = [];
+// The model sometimes writes **bold** or *italic*. Build real elements for those two; everything else stays plain text
+// (text nodes only, so a reply can never inject HTML).
+function addFormatted(div, text) {
+  text.split(/(\*\*[^*\n]+\*\*|\*[^*\s][^*\n]*\*)/).forEach((part, i) => {
+    if (i % 2 === 0) return div.appendChild(document.createTextNode(part));
+    const bold = part.startsWith("**"), el = document.createElement(bold ? "strong" : "em");
+    el.textContent = part.slice(bold ? 2 : 1, bold ? -2 : -1);
+    div.appendChild(el);
+  });
+}
 function addMsg(role, text, used, sources) {
-  const div = document.createElement("div"); div.className = `msg ${role}`; div.textContent = text;
+  const div = document.createElement("div"); div.className = `msg ${role}`;
+  if (role === "bot") addFormatted(div, text); else div.textContent = text;
   if (used && used.length) {
     const u = document.createElement("div"); u.className = "used";
     used.forEach((t) => { const s = document.createElement("span"); s.textContent = t.name + (t.ok ? "" : " (error)");
