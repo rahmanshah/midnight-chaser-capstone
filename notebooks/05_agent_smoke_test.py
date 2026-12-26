@@ -3,9 +3,11 @@
 # [tool.databricks.environment]
 # environment_version = "2"
 # dependencies = [
-#   "sentence-transformers",
+#   "onnxruntime",
+#   "tokenizers",
+#   "huggingface-hub",
 #   "pg8000",
-#   "databricks-openai",
+#   "openai",
 # ]
 # ///
 # MAGIC %md
@@ -17,8 +19,8 @@
 # MAGIC 3. the embedding model and pgvector answer a tradition search
 # MAGIC 4. the language model endpoint answers, and calls tools when it should
 # MAGIC
-# MAGIC **Before running:** notebooks 03 and 04 have run, and the Environment side panel lists `sentence-transformers`, `pg8000`,
-# MAGIC and `databricks-openai` (click **Apply**). Do not `%pip install` here: installing torch mid-session crashed the kernel before.
+# MAGIC **Before running:** notebooks 03 and 04 have run, and the Environment side panel lists `onnxruntime`, `tokenizers`,
+# MAGIC `huggingface-hub`, `pg8000` and `openai` (click **Apply**).
 # MAGIC
 # MAGIC The decision-writing test is **off** by default because it adds a real row to the decision log. Set `WRITE_TEST = True` in the config cell to try it.
 
@@ -86,6 +88,17 @@ hits = tools.search_traditions("a big public countdown party", city="Edinburgh",
 show("search_traditions in Edinburgh", [(p["similarity"], p["about"], p["source_title"]) for p in hits.get("passages", [])] or hits)
 assert hits.get("found"), "No tradition text for Edinburgh: has notebook 03 run?"
 
+# The app embeds questions with ONNX Runtime, but notebook 03 stored the passages with sentence-transformers.
+# Re-embed stored passages here: the two must agree (cosine similarity about 1.0).
+conn = connect()
+cur = conn.cursor()
+cur.execute("SELECT chunk_text, embedding::text FROM city_tradition_chunks ORDER BY city, chunk_index LIMIT 5")
+for text, stored in cur.fetchall():
+    cosine = sum(a * b for a, b in zip(embed(text), json.loads(stored)))
+    print(f"cosine {cosine:.5f}  {text[:60]}")
+    assert cosine > 0.999, "ONNX embeddings differ from the stored ones: search results would be wrong"
+conn.close()
+
 nothing = tools.search_traditions("fireworks", city="Madrid")
 show("search_traditions in Madrid (no relevant text expected)", {k: nothing.get(k) for k in ("found", "message")})
 
@@ -127,43 +140,3 @@ if WRITE_TEST:
     print("\nSaved. Latest decision for Tokyo:", tools.get_decision_history("Tokyo", limit=1)["decisions"])
 else:
     print("Skipped: set WRITE_TEST = True in the config cell to test the write tool.")
-
-# COMMAND ----------
-
-r = tools.search_traditions("New Year traditions", city="Edinburgh", top_k=3)
-for p in r["passages"]:
-    print(p["similarity"], p["source_title"], "\n", p["text"], "\n")
-
-# COMMAND ----------
-
-
-#import time
-#for model in ["databricks-gpt-oss-120b", "databricks-gpt-oss-20b", #"databricks-meta-llama-3-3-70b-instruct"]:
- #   t = time.time()
- #   try:
-  #      out = run_agent(client, tools, model, [{"role": "user", "content": "Which 3 cities have the best #midnight weather right now?"}])
-   #     print(f"{model}: {time.time()-t:.1f}s, tools {[c['name'] for c in out['tool_calls']]}")
-    #    print("  ", out["reply"][:200].replace("\n", " "))
-    #except Exception as e:
-     #   print(f"{model}: failed ({type(e).__name__}) {str(e)[:150]}")
-
-# COMMAND ----------
-
-import time
-for i in range(5):
-    t = time.time()
-    try:
-        r = client.chat.completions.create(model=LLM_ENDPOINT, messages=[{"role": "user", "content": "Reply with the single word OK"}], max_tokens=50)
-        print(i, f"{time.time()-t:.1f}s", repr(r.choices[0].message.content)[:60])
-    except Exception as e:
-        print(i, f"{time.time()-t:.1f}s FAILED", type(e).__name__, str(e)[:200])
-    time.sleep(2)
-
-# COMMAND ----------
-
-out = run_agent(client, tools, LLM_ENDPOINT, [{"role": "user", "content": "What are the New Year traditions in Edinburgh?"}])
-for c in out["tool_calls"]:
-    print("TOOL:", c["name"], c["arguments"])
-    for p in c["result"].get("passages", []):
-        print("  -", p["similarity"], p["source_title"], "|", p["text"], "\n")
-print("ANSWER:\n", out["reply"])

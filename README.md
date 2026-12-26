@@ -68,6 +68,7 @@ Design choices:
 - **Delta is the source of truth, Lakebase is the serving layer.** The app never starts a SQL warehouse; it reads small copies from Postgres in milliseconds. Notebook 04 replaces each copied table in one transaction and refuses to wipe it if the source is empty.
 - **One app, not two.** The page and the agent run in one process and share the same tools, so what the chat says is what the page shows.
 - **The agent cannot invent facts it is not given.** Score, band and snapshot id are copied from the database when a decision is saved. Tradition search returns only passages above a relevance floor (0.40 cosine similarity) and says whether each is about the city or only its country; if nothing is relevant it says so.
+- **The app has no PyTorch.** The first deploy timed out while pip resolved large dependency trees. The app now runs the same embedding model with ONNX Runtime, and `requirements.txt` pins every version.
 - **The model client fails fast.** Free Edition model endpoints are rate limited. The OpenAI client library would otherwise sleep for the 60 seconds the endpoint asks for, so the chat looked frozen; retries are off and the page shows a "model is busy" message instead.
 - **Every write is auditable.** `agent_actions` logs each `record_decision` call, including refused ones. A new decision marks the old one for that city as superseded.
 
@@ -109,13 +110,13 @@ screenshots/ proof of the project running on Databricks Free Edition
 5. Create a Lakebase project (Autoscaling) and a password role, then in the Web Terminal run `python3 db/secret.py` to store the connection string as the secret `midnight-chaser/lakebase-url`.
 6. Run `notebooks/03_city_traditions_embeddings.py` (type your contact email into its widget). It applies `db/schema.sql`, fetches Wikipedia text and writes embeddings.
 7. Run `notebooks/04_sync_gold_to_lakebase.py`. Add it as the last job task, so the app always sees the newest snapshot.
-8. Run `notebooks/05_agent_smoke_test.py`. It checks Lakebase, the embedding search and the model endpoint one link at a time. In its Environment panel add `sentence-transformers`, `pg8000` and `databricks-openai` and click Apply first (installing torch with `%pip` crashed the kernel before).
+8. Run `notebooks/05_agent_smoke_test.py`. It checks Lakebase, the embedding search and the model endpoint one link at a time. In its Environment panel add `onnxruntime`, `tokenizers`, `huggingface-hub`, `pg8000` and `openai` and click Apply first.
 9. *Not yet done:* create the app from the Git folder root (source path = repo root), add two resources (the secret as `lakebase-url`, the model endpoint `databricks-gpt-oss-120b` with CAN QUERY as `llm-endpoint`), deploy, and open it. Free Edition apps stop after 24 hours, so restart it before showing it.
 
 ## Tests
 
 ```
-pip install pytest pyspark==3.5.3 pglast pg8000 flask      # pyspark also needs Java 17
+pip install pytest pyspark==3.5.3 pglast pg8000 flask openai numpy      # pyspark also needs Java 17
 pytest -q                                                   # Postgres tests are skipped without TEST_PG_URL
 TEST_PG_URL=postgresql://postgres:pw@localhost:5432/postgres pytest -q   # localhost only: the tests drop the public schema
 ```

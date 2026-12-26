@@ -26,5 +26,5 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - run: pip install pytest pyspark==3.5.3 pglast pg8000 flask
+      - run: pip install pytest pyspark==3.5.3 pglast pg8000 flask openai numpy
       - run: pytest -q

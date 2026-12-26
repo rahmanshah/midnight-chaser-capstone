@@ -1,8 +1,14 @@
-"""agent/llm.py: the client comes from the databricks-openai package; the model name from LLM_ENDPOINT."""
-import sys
-import types
+"""agent/llm.py against a small local HTTP server that stands in for the model endpoint."""
+import json
+import threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from types import SimpleNamespace
+
+import pytest
 
 from agent import llm
+
+pytest.importorskip("openai")
 
 
 def test_model_name_default_and_override(monkeypatch):
@@ -12,46 +18,66 @@ def test_model_name_default_and_override(monkeypatch):
     assert llm.model_name() == "my-endpoint"
 
 
-def test_make_client_prefers_the_databricks_openai_package(monkeypatch):
-    fake = types.ModuleType("databricks_openai")
-    fake.DatabricksOpenAI = lambda: "new-client"   # a plain string has no with_options: the client is returned as is
-    monkeypatch.setitem(sys.modules, "databricks_openai", fake)
-    assert llm.make_client() == "new-client"
+@pytest.fixture()
+def endpoint():
+    seen, status = [], [200]
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_POST(self):
+            body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            seen.append((self.path, self.headers["Authorization"], body))
+            reply = json.dumps({"id": "x", "object": "chat.completion", "created": 0, "model": "m", "choices": [
+                {"index": 0, "finish_reason": "stop", "message": {"role": "assistant", "content": "OK"}}]}).encode()
+            self.send_response(status[0])
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Retry-After", "60")
+            self.send_header("Content-Length", str(len(reply)))
+            self.end_headers()
+            self.wfile.write(reply)
+
+        def log_message(self, *args):
+            pass
+
+    server = HTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{server.server_port}", seen, status
+    server.shutdown()
 
 
-def test_make_client_falls_back_to_the_old_call_when_the_package_is_missing(monkeypatch):
-    monkeypatch.setitem(sys.modules, "databricks_openai", None)  # makes "import databricks_openai" raise ImportError
-    sdk = types.ModuleType("databricks.sdk")
-    sdk.WorkspaceClient = lambda: types.SimpleNamespace(serving_endpoints=types.SimpleNamespace(get_open_ai_client=lambda: "old-client"))
-    pkg = types.ModuleType("databricks")
-    pkg.sdk = sdk
-    monkeypatch.setitem(sys.modules, "databricks", pkg)
-    monkeypatch.setitem(sys.modules, "databricks.sdk", sdk)
-    assert llm.make_client() == "old-client"
+def config(host):
+    tokens = iter(["first", "second"])
+    return SimpleNamespace(host=host + "/", authenticate=lambda: {"Authorization": f"Bearer {next(tokens)}"})
 
 
-def test_client_is_configured_to_fail_fast_instead_of_sleeping_on_rate_limits(monkeypatch):
-    class Client:
-        def with_options(self, **kw):
-            self.options = kw
-            return self
+def ask(client):
+    return client.chat.completions.create(model="m", messages=[{"role": "user", "content": "hi"}])
 
-    fake = types.ModuleType("databricks_openai")
-    fake.DatabricksOpenAI = Client
-    monkeypatch.setitem(sys.modules, "databricks_openai", fake)
-    client = llm.make_client()
-    assert client.options == {"max_retries": 0, "timeout": llm.TIMEOUT_SECONDS}
+
+def test_requests_go_to_serving_endpoints_with_fresh_credentials_each_time(endpoint, monkeypatch):
+    monkeypatch.setenv("NO_PROXY", "127.0.0.1")
+    host, seen, _ = endpoint
+    client = llm.make_client(config(host))
+    assert ask(client).choices[0].message.content == "OK"
+    ask(client)
+    assert [s[0] for s in seen] == ["/serving-endpoints/chat/completions"] * 2
+    assert [s[1] for s in seen] == ["Bearer first", "Bearer second"]  # not cached: an expired token is replaced
+
+
+def test_a_rate_limit_fails_at_once_instead_of_sleeping(endpoint, monkeypatch):
+    monkeypatch.setenv("NO_PROXY", "127.0.0.1")
+    host, seen, status = endpoint
+    status[0] = 429
+    with pytest.raises(Exception) as err:
+        ask(llm.make_client(config(host)))
+    assert llm.is_rate_limited(err.value) and len(seen) == 1
 
 
 def test_rate_limit_detection():
     class RateLimitError(Exception):
         pass
 
-    class Http(Exception):
-        status_code = 429
-
     class Other(Exception):
         status_code = 500
 
-    assert llm.is_rate_limited(RateLimitError()) and llm.is_rate_limited(Http())
+    assert llm.is_rate_limited(RateLimitError())
     assert not llm.is_rate_limited(Other()) and not llm.is_rate_limited(ValueError("429"))
