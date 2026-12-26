@@ -3,6 +3,8 @@ import json
 from datetime import datetime, timezone
 from types import SimpleNamespace as NS
 
+import pytest
+
 from agent.agent import MAX_HISTORY_MESSAGES, clean_history, extract_text, run_agent
 
 NOW = datetime(2026, 12, 25, 9, 0, tzinfo=timezone.utc)
@@ -101,6 +103,22 @@ def test_tool_errors_are_passed_to_the_model_not_raised():
     client = FakeClient(reply(None, [tool_call("record_decision", "{not json")]), reply("Sorry, that failed."))
     out = ask(client, FakeTools({"record_decision": {"error": "arguments were not valid JSON"}}))
     assert out["reply"] == "Sorry, that failed." and out["tool_calls"][0]["result"]["error"]
+
+
+def test_a_save_is_reported_even_if_the_model_then_fails():
+    class FailsSecondTime(FakeClient):
+        def _create(self, **kwargs):
+            if not self.responses:
+                raise RuntimeError("rate limited")
+            return super()._create(**kwargs)
+
+    write = reply(None, [tool_call("record_decision", {"city": "Helsinki"})])
+    tools = FakeTools({"record_decision": {"saved": True, "city": "Helsinki", "decision": "NO_GO"}})
+    out = ask(FailsSecondTime(write), tools)
+    assert out["reply"].startswith("Saved the decision (Helsinki: NO GO)") and len(out["tool_calls"]) == 1
+    assert ask(FakeClient(write, reply("")), tools)["reply"].startswith("Saved the decision")
+    with pytest.raises(RuntimeError):  # nothing was saved: the error is not hidden
+        ask(FailsSecondTime(reply(None, [tool_call("get_city_risk", {"city": "Helsinki"})])), FakeTools())
 
 
 def test_history_is_cleaned():

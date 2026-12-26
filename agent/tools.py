@@ -291,6 +291,7 @@ class Tools:
         except TypeError as exc:
             return {"error": f"bad arguments for {name}: {exc}"}
         except Exception as exc:  # database down, etc.: tell the model, do not crash the chat
+            print(f"[tool] {name} failed: {type(exc).__name__}: {exc}", flush=True)  # full cause goes to the app's log only
             return {"error": f"{name} failed: {type(exc).__name__}"}
 
 

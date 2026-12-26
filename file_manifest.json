@@ -1,15 +1,15 @@
 {
- "generated_utc": "2026-12-26T09:51:05+00:00",
+ "generated_utc": "2026-12-26T10:11:16+00:00",
  "files": {
   ".gitignore": "44b646d9c0af6b84518c0e46fe735fcdbf6f0b064a637029b696e9439b9f3bdf",
-  "README.md": "017f2ba5a8a9ea81bf60cb2e63c8a1a5c97a06669d261735adf94d4566ba2da7",
+  "README.md": "7e1c078ca1dde9a1614fa398af43da99c232563d3852a2f8b9b39ae70aec9503",
   "agent/__init__.py": "3033761558888ad1666f5df04313e3cbf8fc1dee6593e148a782950f6925191d",
-  "agent/agent.py": "a03289b6ecd8a6e8ae49bc2ef17e00b50dfdfaa6bf84b3bd28a953ed72437bc0",
+  "agent/agent.py": "f1dfb2b338038e3b3d632d3a7519504f4c884137a48d99b9e62862369fe05a50",
   "agent/db.py": "de8ab4f4046645383731c9224daa91939356494bced1e0b25096e0b7f35a7a48",
   "agent/embedding.py": "17d70374f2a6b3ce09f3c45ed9fca596114d9104556f29a68398f87b47fa061e",
   "agent/llm.py": "eccbc54ce0ed7e2a0e19debdf50a6f86f1fca86859a68b83a9e34bcdbe7ad35a",
   "agent/prompt.py": "3e3c34a0821d1c9f23c8558beff7bddff99f9aec71e84b164a932b1250f273c2",
-  "agent/tools.py": "8a275a2cf83810be3a47bfdc69092565a07e5eb4bcd031045dbbd115752ad18d",
+  "agent/tools.py": "32063d09cdebf4c60078ecd68d849c5d0c5f6416692345841a3ff1216518832d",
   "app.yaml": "785e556fd50c6fad4e9e900a3798682305c4c09e82f7f8fbb0f96e4dff1e29f9",
   "db/check_environment.py": "15d34f2d1978ad8d38fbf53b569ea592bf15eeb008acd7d2c0d60810021de499",
   "db/schema.sql": "1bf27edc0068eefb2f136c8fba7ff1132c6e844be51867b4b5d4732c8d997efd",
@@ -21,15 +21,16 @@
   "notebooks/04_sync_gold_to_lakebase.py": "77cf586d0ad8d63fa6dd7bbe75038d8b12b16355a5c6e0f27c9b605a1e50a848",
   "notebooks/05_agent_smoke_test.py": "2af9a3210ab3488868651bd1ca5710f77c6f7099d74d9f1ed86e0b0277bc161b",
   "pytest.ini": "b160d82f7811555051f8966d8e02750a985227c1d022208c784e606946f2eada",
-  "requirements.txt": "aa2a8e482d956297fa7415526afe67608c40d97fe22f5d732b0ad63add8457d8",
+  "requirements.txt": "140331e4cc53ae05f927cd1391e6c746d1c76827848de2431d9aa8f0ce1cfc14",
   "scripts/make_manifest.py": "0e0365581a211a8432af89590d37b22cbb0cb70fa5a1d3b619db71f468998ed9",
   "scripts/verify_files.py": "3dc1e487398c9a0125cfbf3a2b6ef333d2acfc5a97b1e657b0a5048adc86b760",
   "tests/conftest.py": "91ef6113f3809515c310c354c94b92ff023ae9ce1101540cdac41202d3a5d9f8",
-  "tests/test_agent_loop.py": "8aa883646b34ea086705e620625a244a4be280734de0472367b3fce21a219a2a",
+  "tests/test_agent_loop.py": "048f9057172f4f8cba7ad495cc059afe9d961aadebc1501738fea8af39ff5f76",
   "tests/test_agent_tools.py": "e0ef353a5f1cbbe21edfeb74f85bfae0b2e7b0fd3217867ffc1028d988e8ab92",
   "tests/test_check_environment.py": "b9ac35adf40586ac1b3249e2091a3f7930368b039b79eff8d54925efa659daec",
   "tests/test_collector.py": "39a8c232581c31b3f6b1545d1f2a923e03e8217e4c2bbc04533578744ee7e0f7",
   "tests/test_embedding.py": "872ac641eb0cbea9177e6d9a316a97b30a917c211318dd5e1e79d29832c6d783",
+  "tests/test_embedding_libs.py": "09782dd37801d100ca799587dff99e1be7076bf08eb7580553c0b76c2203308c",
   "tests/test_embeddings_notebook.py": "326da646657baed5abd433633f24952111fca42fe8fb22718ebfe39272cf659e",
   "tests/test_llm.py": "e27d5008e1a2412344e85a0e453d76731557cc7a6585892907b4d2208df5cd68",
   "tests/test_manifest.py": "2f5064f1d5096320a5d831362fcafd4f418233606ab8c6a5716a7d576407a99e",
@@ -45,6 +46,6 @@
   "webapp/templates/index.html": "d433b6547cef04d7b493a14328d10e50d225c45cad70f256809f816f7410ec72"
  },
  "github_only": {
-  ".github/workflows/tests.yml": "51d22a0917bfa4f668724efcda08a747bdb172034473acd6b96b0d4d841299a4"
+  ".github/workflows/tests.yml": "287798c9b27e0c3e92b40e2fc8234d5377f552d6a6f592684391be09cd9a1567"
  }
 }

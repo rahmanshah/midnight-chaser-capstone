@@ -54,6 +54,15 @@ def _tool_result_text(result):
     return text
 
 
+def _saved_note(calls):
+    """What was written during this question, or None. Said even if the model then fails, so a save is never hidden."""
+    saved = [c["result"] for c in calls if c["name"] == "record_decision" and c["result"].get("saved")]
+    if not saved:
+        return None
+    what = ", ".join(f"{r['city']}: {r['decision'].replace('_', ' ')}" for r in saved)
+    return f"Saved the decision ({what}). The model could not write its summary just now; see the Decision log."
+
+
 def run_agent(client, tools, model, history, now=None, max_steps=MAX_STEPS):
     """history: list of {'role','content'} ending with the user's question.
     Returns {'reply': str, 'tool_calls': [{'name','arguments','result'}], 'steps': int}."""
@@ -62,12 +71,18 @@ def run_agent(client, tools, model, history, now=None, max_steps=MAX_STEPS):
         return {"reply": "Ask me something about New Year's Eve midnight in one of the 64 cities.", "tool_calls": [], "steps": 0}
     calls = []
     for step in range(1, max_steps + 1):
-        response = client.chat.completions.create(model=model, messages=messages, tools=TOOL_SPECS, temperature=0)
+        try:
+            response = client.chat.completions.create(model=model, messages=messages, tools=TOOL_SPECS, temperature=0)
+        except Exception as exc:
+            if not _saved_note(calls):
+                raise  # nothing was written: the caller reports the error
+            print(f"[agent] model failed after a save: {type(exc).__name__}: {exc}", flush=True)
+            return {"reply": _saved_note(calls), "tool_calls": calls, "steps": step}
         msg = response.choices[0].message
         tool_calls = getattr(msg, "tool_calls", None) or []
         if not tool_calls:
             reply = extract_text(msg.content).strip()
-            return {"reply": reply or "I did not get an answer from the model. Please try again.", "tool_calls": calls, "steps": step}
+            return {"reply": reply or _saved_note(calls) or "I did not get an answer from the model. Please try again.", "tool_calls": calls, "steps": step}
         messages.append({
             "role": "assistant", "content": extract_text(msg.content),
             "tool_calls": [{"id": tc.id, "type": "function",

@@ -116,7 +116,7 @@ screenshots/ proof of the project running on Databricks Free Edition
 ## Tests
 
 ```
-pip install pytest pyspark==3.5.3 pglast pg8000 flask openai numpy      # pyspark also needs Java 17
+pip install pytest pyspark==3.5.3 pglast pg8000 flask openai numpy onnxruntime tokenizers==0.23.3 onnx      # pyspark also needs Java 17
 pytest -q                                                   # Postgres tests are skipped without TEST_PG_URL
 TEST_PG_URL=postgresql://postgres:pw@localhost:5432/postgres pytest -q   # localhost only: the tests drop the public schema
 ```
