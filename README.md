@@ -14,6 +14,8 @@ per-city **midnight risk score** with a decision band for event organisers and v
 
 An agent and a web app sit on top. You can ask which cities are safest, see how a forecast moved, read what the city traditionally does at midnight, and save a go / backup / no-go decision with a written reason.
 
+Built by **Shah Rahman**, Databricks Certified Data Engineer Associate, for *Mastering Databricks – The Christmas Challenge*.
+
 > **Status (updated Dec 26).** Each row below says what has actually run on Databricks and what is only written and tested locally.
 > This README is updated as things get deployed.
 
