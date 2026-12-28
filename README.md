@@ -19,6 +19,38 @@ Built by **Shah Rahman**, Databricks Certified Data Engineer Associate, for *Mas
 > **Status (updated Dec 28).** Each row below says what has actually run on Databricks and what is only written and tested locally.
 > This README is updated as things get deployed.
 
+## Screenshots
+
+Taken on Databricks Free Edition.
+
+**The app: 64 cities with their midnight risk band**
+
+![The app: 64 cities with their midnight risk band](screenshots/01-app-map.PNG)
+
+**The agent searches the Wikipedia passages and links its source**
+
+![The agent searches the Wikipedia passages and links its source](screenshots/02-chat-traditions.PNG)
+
+**The agent reads the forecast change and saves a decision**
+
+![The agent reads the forecast change and saves a decision](screenshots/03-decision-log.PNG)
+
+**The 3-hourly Workflows job and its three tasks**
+
+![The 3-hourly Workflows job and its three tasks](screenshots/04-job-run.PNG)
+
+**Read-only grants on the gold schema**
+
+![Read-only grants on the gold schema](screenshots/05-unity-catalog.png)
+
+**The Lakeflow silver pipeline**
+
+![The Lakeflow silver pipeline](screenshots/06-lakeflow-pipeline.png)
+
+**Its 9 expectations: 79,872 rows written, none dropped**
+
+![Its 9 expectations: 79,872 rows written, none dropped](screenshots/07-expectations.png)
+
 ## Why it matters
 
 Someone planning an outdoor New Year's Eve event (a city festival, a venue, a rooftop party) has to commit money days ahead and then
@@ -35,8 +67,8 @@ number of cities per band. It is an illustration with your own number, not real 
 | Unstructured data | Wikipedia passages about New Year traditions, chunked, embedded (all-MiniLM-L6-v2, 384 dimensions) and searched in Lakebase pgvector | **Running on Databricks**: 35 cities with city-level text, 22 with country-level only, 7 with none |
 | Databricks App with a frontend | Map, sortable city table, city detail with traditions and history, decision log, chat | **Running on Databricks Apps** (Free Edition): the page loads from Lakebase, and chat answers with source links. |
 | Agent with tools that search and write | In-process agent: 6 read tools and 1 write tool (`record_decision`) | **Running in the app**: the hosted model searched the Wikipedia passages, read forecast changes, and saved a go / no-go decision to Lakebase with its reasoning. It is limited by the free endpoint's rate limit. |
-| Documentation and description | This README | In progress |
-| Screenshot on Free Edition | `screenshots/` | *Planned* |
+| Documentation and description | This README | **Done** |
+| Screenshot on Free Edition | `screenshots/` | **Done**: see [Screenshots](#screenshots) |
 
 Course topics used: Unity Catalog, Volumes (raw JSON landing zone), medallion layers, Delta time travel (forecast revisions),
 Workflows (scheduled collector), Lakeflow declarative pipelines with expectations, Git folders, Lakebase Postgres with pgvector, Databricks Apps, serverless compute.
