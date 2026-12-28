@@ -16,7 +16,7 @@ An agent and a web app sit on top. You can ask which cities are safest, see how 
 
 Built by **Shah Rahman**, Databricks Certified Data Engineer Associate, for *Mastering Databricks – The Christmas Challenge*.
 
-> **Status (updated Dec 26).** Each row below says what has actually run on Databricks and what is only written and tested locally.
+> **Status (updated Dec 28).** Each row below says what has actually run on Databricks and what is only written and tested locally.
 > This README is updated as things get deployed.
 
 ## Why it matters
@@ -30,7 +30,7 @@ number of cities per band. It is an illustration with your own number, not real 
 
 | Capstone requirement | How Midnight Chaser meets it | Status |
 |---|---|---|
-| Spark pipeline | Bronze, silver and gold Delta tables in Unity Catalog, with data-quality rules and a quarantine table | **Running on Databricks**: a 3-hourly job runs collect, silver/gold and the Lakebase copy; Delta time travel demonstrated; gold copied to Lakebase (notebook 04, 64 rows per table, checked against Delta). A Lakeflow declarative pipeline version is *planned*. |
+| Spark pipeline | Bronze, silver and gold Delta tables in Unity Catalog, with data-quality rules and a quarantine table | **Running on Databricks**: a 3-hourly job runs collect, silver/gold and the Lakebase copy; Delta time travel demonstrated; gold copied to Lakebase (notebook 04, 64 rows per table, checked against Delta). A Lakeflow declarative pipeline also builds silver with 9 expectations into `mc_dlt`: run by hand on Dec 28, all expectations met, 79,872 rows, the same count as the job's silver table. |
 | Third-party API | Open-Meteo hourly forecast (64 cities, 48 hours each); Wikipedia text for traditions | **Running on Databricks** |
 | Unstructured data | Wikipedia passages about New Year traditions, chunked, embedded (all-MiniLM-L6-v2, 384 dimensions) and searched in Lakebase pgvector | **Running on Databricks**: 35 cities with city-level text, 22 with country-level only, 7 with none |
 | Databricks App with a frontend | Map, sortable city table, city detail with traditions and history, decision log, chat | **Running on Databricks Apps** (Free Edition): the page loads from Lakebase, and chat answers with source links. |
@@ -39,7 +39,7 @@ number of cities per band. It is an illustration with your own number, not real 
 | Screenshot on Free Edition | `screenshots/` | *Planned* |
 
 Course topics used: Unity Catalog, Volumes (raw JSON landing zone), medallion layers, Delta time travel (forecast revisions),
-Workflows (scheduled collector), Git folders, Lakebase Postgres with pgvector, Databricks Apps, serverless compute.
+Workflows (scheduled collector), Lakeflow declarative pipelines with expectations, Git folders, Lakebase Postgres with pgvector, Databricks Apps, serverless compute.
 
 ## Architecture
 
@@ -89,10 +89,13 @@ An illustrative heuristic, not a calibrated forecast. All weights and thresholds
 
 Silver validates bronze rows (unparseable time, missing temperature, rain, cloud or gust values, or values outside a plausible range) and writes rejects to `silver_forecast_quarantine` with the reason. Duplicate (snapshot, city, hour) rows are dropped. The quarantine was empty when last checked. Wikipedia text is filtered the same way: a passage is kept only if it is about New Year **and** its title or text names the city (scope `city`) or its country (scope `country`). An earlier version labelled other cities' text with the wrong city (San Francisco got Sydney's article); that bug has a regression test.
 
+The Lakeflow pipeline (`pipeline/lakeflow_silver.py`) applies the same rules as named expectations, keeps a quarantine table, and fails its update if any city in any snapshot has other than three midnight-window hours in silver. It runs beside the job: gold and the app still read notebook 02's tables.
+
 ## Repository layout
 
 ```
 notebooks/   01 collect snapshots | 02 silver and gold | 03 traditions to pgvector | 04 sync gold to Lakebase | 05 agent smoke test
+pipeline/    lakeflow_silver.py (Lakeflow silver layer with expectations)
 agent/       tools.py (read tools + record_decision), agent.py (tool loop), prompt.py, db.py, embedding.py, llm.py
 webapp/      server.py (Flask), templates/index.html, static/app.js and style.css
 db/          schema.sql, serving_schema.sql, check_environment.py (preflight), secret.py (stores the Lakebase URL as a secret)
@@ -114,6 +117,7 @@ screenshots/ proof of the project running on Databricks Free Edition
 7. Run `notebooks/04_sync_gold_to_lakebase.py`. Add it as the last job task, so the app always sees the newest snapshot.
 8. Run `notebooks/05_agent_smoke_test.py`. It checks Lakebase, the embedding search and the model endpoint one link at a time. In its Environment panel add `onnxruntime`, `tokenizers`, `huggingface-hub`, `pg8000` and `openai` and click Apply first.
 9. Create the app from the Git repository (branch `main`, source path empty), add two resources (the secret as `lakebase-url`, the serving endpoint `databricks-gpt-oss-120b` with CAN QUERY as `llm-endpoint`), deploy, and open it. Free Edition apps stop after 24 hours, so restart it before showing it.
+10. Optional: create an ETL pipeline (catalog `workspace`, schema `mc_dlt`, serverless) with `pipeline/lakeflow_silver.py` as its only source file, and run it.
 
 ## Tests
 
