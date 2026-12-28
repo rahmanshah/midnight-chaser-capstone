@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-27T19:49:35+00:00",
+ "generated_utc": "2026-12-28T06:39:16+00:00",
  "files": {
   ".gitignore": "44b646d9c0af6b84518c0e46fe735fcdbf6f0b064a637029b696e9439b9f3bdf",
   "README.md": "e8df71ba7e0aeba15716a5fdbb6b7418e45ae6e4f09c873d05e907a971842504",
@@ -20,6 +20,7 @@
   "notebooks/03_city_traditions_embeddings.py": "878fc0199e8c2fb3d5ae2dea0dc4594ddf37025023486cb2efe1873a588f4f8f",
   "notebooks/04_sync_gold_to_lakebase.py": "77cf586d0ad8d63fa6dd7bbe75038d8b12b16355a5c6e0f27c9b605a1e50a848",
   "notebooks/05_agent_smoke_test.py": "2af9a3210ab3488868651bd1ca5710f77c6f7099d74d9f1ed86e0b0277bc161b",
+  "pipeline/lakeflow_silver.py": "c69b0bf86a099ca3103ab8073bfbbab18ceaeb1dcf6d3d6633c1d150277ea90f",
   "pytest.ini": "b160d82f7811555051f8966d8e02750a985227c1d022208c784e606946f2eada",
   "requirements.txt": "140331e4cc53ae05f927cd1391e6c746d1c76827848de2431d9aa8f0ce1cfc14",
   "scripts/make_manifest.py": "0e0365581a211a8432af89590d37b22cbb0cb70fa5a1d3b619db71f468998ed9",
@@ -32,6 +33,7 @@
   "tests/test_embedding.py": "872ac641eb0cbea9177e6d9a316a97b30a917c211318dd5e1e79d29832c6d783",
   "tests/test_embedding_libs.py": "09782dd37801d100ca799587dff99e1be7076bf08eb7580553c0b76c2203308c",
   "tests/test_embeddings_notebook.py": "326da646657baed5abd433633f24952111fca42fe8fb22718ebfe39272cf659e",
+  "tests/test_lakeflow_pipeline.py": "5d3cf09d16dc95648f704b1274d818d4c50c0ce681e800cc5de93a9c741ac6c2",
   "tests/test_llm.py": "e27d5008e1a2412344e85a0e453d76731557cc7a6585892907b4d2208df5cd68",
   "tests/test_manifest.py": "2f5064f1d5096320a5d831362fcafd4f418233606ab8c6a5716a7d576407a99e",
   "tests/test_notebooks_parse.py": "2e2a426fbb1791d5af119e319e1c84c658ba5d523b5e7dae50d4f860f989d4ab",
