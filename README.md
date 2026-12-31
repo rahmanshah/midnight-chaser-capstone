@@ -16,7 +16,7 @@ An agent and a web app sit on top. You can ask which cities are safest, see how 
 
 Built by **Shah Rahman**, Databricks Certified Data Engineer Associate, for *Mastering Databricks – The Christmas Challenge*.
 
-> **Status (updated Dec 28).** Each row below says what has actually run on Databricks and what is only written and tested locally.
+> **Status (updated Dec 31).** Each row below says what has actually run on Databricks and what is only written and tested locally.
 > This README is updated as things get deployed.
 
 ## Screenshots
@@ -47,9 +47,9 @@ Taken on Databricks Free Edition.
 
 ![The Lakeflow silver pipeline](screenshots/06-lakeflow-pipeline.png)
 
-**Its 9 expectations: 79,872 rows written, none dropped**
+**Its 9 expectations: 153,600 rows written, none dropped**
 
-![Its 9 expectations: 79,872 rows written, none dropped](screenshots/07-expectations.png)
+![Its 9 expectations: 153,600 rows written, none dropped](screenshots/07-expectations.PNG)
 
 ## Why it matters
 
@@ -62,7 +62,7 @@ number of cities per band. It is an illustration with your own number, not real 
 
 | Capstone requirement | How Midnight Chaser meets it | Status |
 |---|---|---|
-| Spark pipeline | Bronze, silver and gold Delta tables in Unity Catalog, with data-quality rules and a quarantine table | **Running on Databricks**: a 3-hourly job runs collect, silver/gold and the Lakebase copy; Delta time travel demonstrated; gold copied to Lakebase (notebook 04, 64 rows per table, checked against Delta). A Lakeflow declarative pipeline also builds silver with 9 expectations into `mc_dlt`: run by hand on Dec 28, all expectations met, 79,872 rows, the same count as the job's silver table. |
+| Spark pipeline | Bronze, silver and gold Delta tables in Unity Catalog, with data-quality rules and a quarantine table | **Running on Databricks**: a 3-hourly job runs collect, silver/gold and the Lakebase copy; Delta time travel demonstrated; gold copied to Lakebase (notebook 04, 64 rows per table, checked against Delta). A Lakeflow declarative pipeline also builds silver with 9 expectations into `mc_dlt`: run by hand on Dec 28 and Dec 31, all expectations met, with the same row count as the job's silver table both times (79,872, then 153,600). |
 | Third-party API | Open-Meteo hourly forecast (64 cities, 48 hours each); Wikipedia text for traditions | **Running on Databricks** |
 | Unstructured data | Wikipedia passages about New Year traditions, chunked, embedded (all-MiniLM-L6-v2, 384 dimensions) and searched in Lakebase pgvector | **Running on Databricks**: 35 cities with city-level text, 22 with country-level only, 7 with none |
 | Databricks App with a frontend | Map, sortable city table, city detail with traditions and history, decision log, chat | **Running on Databricks Apps** (Free Edition): the page loads from Lakebase, and chat answers with source links. |
@@ -166,7 +166,7 @@ vector search SQL is checked for syntax and parameters only; its real behaviour 
 ## Known limitations
 
 - The risk score is a heuristic. It says nothing about whether a forecast is right, only how bad the forecast conditions look.
-- Forecast "revisions" are as good as the snapshots collected: the 3-hourly job started on Dec 25, so early comparisons are short.
+- Forecast "revisions" are as good as the snapshots collected: the 3-hourly job started on Dec 25, so the history covers about six days (50 snapshots by the morning of Dec 31).
 - A language model can add facts from its own memory. In an early test the agent listed Edinburgh traditions that were not in the retrieved text and credited them to the Wikipedia article. The prompt and the tool output now say to use only the retrieved passages, and the chat shows the source links under every answer so a reader can check; this reduces the risk, it does not remove it.
 - The free model endpoints are rate limited: after a burst of questions the endpoint can answer "retry after 60 seconds". The app reports that instead of waiting. Model speed varied from 0.2 s to 60 s per call during testing.
 - 7 of 64 cities have no relevant Wikipedia text and 22 only country-level text; the agent says so instead of filling the gap.
